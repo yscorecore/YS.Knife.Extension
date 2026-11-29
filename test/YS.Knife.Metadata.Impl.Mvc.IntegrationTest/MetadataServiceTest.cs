@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
-using YS.Knife.Hosting;
 using YS.Knife;
+using YS.Knife.Hosting;
 
 namespace YS.Knife.Metadata.Impl.Mvc.IntegrationTest
 {
