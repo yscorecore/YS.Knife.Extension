@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="9.0.7" />
+        <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.1" />
         <PackageReference Include="MiniExcel" Version="1.31.2" />
         <ProjectReference Include="..\..\src\YS.Knife.Host\YS.Knife.Host.csproj" />
     </ItemGroup>
