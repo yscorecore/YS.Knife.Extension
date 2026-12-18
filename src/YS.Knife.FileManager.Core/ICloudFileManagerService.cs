@@ -43,12 +43,21 @@ namespace YS.Knife.FileManager
     public record FileDto<T> : BaseDto<T>
         where T : struct
     {
+        [Display(Name = "名称", Order = 1)]
         public string Name { get; set; }
+        [ScaffoldColumn(false)]
         public string Key { get; set; }
+        [ScaffoldColumn(false)]
         public string Url { get; set; }
+        [Display(Name = "文件大小", Order = 1)]
         public long Size { get; set; }
+        [Display(Name = "所有者", Order = 1)]
         public string Owner { get; set; }
+        [Display(Name = "后缀", Order = 1)]
+        public string Extension { get; set; }
+        [ScaffoldColumn(false)]
         public T? ParentId { get; set; }
+        [Display(Name = "是否文件夹", Order = 1)]
         public bool IsFolder { get; set; }
     }
 }
