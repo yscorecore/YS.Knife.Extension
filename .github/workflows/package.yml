@@ -116,13 +116,13 @@ jobs:
 
     - name: 08 Verify package published on NuGet
       run: |
-        for i in $(seq 1 30); do
+        for i in $(seq 1 60); do
           if curl -sfI -o /dev/null "https://api.nuget.org/v3-flatcontainer/ys.knife.metadata.core/${PACK_VERSION}/ys.knife.metadata.core.${PACK_VERSION}.nupkg"; then
             echo "YS.Knife.Metadata.Core ${PACK_VERSION} is available on NuGet."
             exit 0
           fi
-          echo "waiting for NuGet indexing (${i}/30)..."
-          sleep 20
+          echo "waiting for NuGet indexing (${i}/60)..."
+          sleep 30
         done
         echo "YS.Knife.Metadata.Core ${PACK_VERSION} is not available on NuGet." >&2
         exit 1
