@@ -8,7 +8,7 @@
     <ItemGroup>
         <Using Include="YS.Knife" />
         <ProjectReference Include="..\YS.Knife.DependencyInjection\YS.Knife.DependencyInjection.csproj" />
-        <PackageReference Include="YS.Knife.Query" Version="0.0.12" />
+        <PackageReference Include="YS.Knife.Query" Version="0.0.13" />
     </ItemGroup>
 
 </Project>
