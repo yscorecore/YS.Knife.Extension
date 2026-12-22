@@ -341,26 +341,73 @@ namespace YS.Knife.Metadata.Impl.Mvc.IntegrationTest
         }
         #endregion
 
-        #region QueryFilter
+        #region IgnoreFilterAndIgnoreOrderBy
         [Fact]
-        public async Task Should_GetMetadataInfo_QueryFilter_From_QueryFilterAttribute()
+        public async Task Should_GetIgnoreFilterAndIgnoreOrderBy_False_When_Property_OnlyHasGetter()
         {
             var service = this.GetService<IMetadataService>();
-            var info = await service.GetMetadataInfo("GetMetadataInfo_QueryFilter_From_QueryFilterAttribute");
+            var info = await service.GetMetadataInfo("GetMetadataInfo_IgnoreFilter_OnlyHasGetter");
             info.Columns.Count.Should().Be(1);
             var firstColumn = info.Columns.First();
-            firstColumn.QueryFilter.Should().NotBeNull();
-            firstColumn.QueryFilter.Should().BeEquivalentTo(new QueryFilterInfo
-            {
-                Operator = Operators.Equal,
-                DefaultValue = "abc"
-            });
+            firstColumn.IgnoreFilter.Should().BeFalse();
+            firstColumn.IgnoreOrderBy.Should().BeFalse();
         }
-        [Metadata("GetMetadataInfo_QueryFilter_From_QueryFilterAttribute")]
-        internal class User_GetMetadataInfo_QueryFilter_From_QueryFilterAttribute
+        [Metadata("GetMetadataInfo_IgnoreFilter_OnlyHasGetter")]
+        internal class User_GetMetadataInfo_IgnoreFilter_OnlyHasGetter
         {
-            [QueryFilter(Operators.Equal, DefaultValue = "abc")]
-            public string Name { get; set; }
+            public string FullName => "abc";
+        }
+
+        [Fact]
+        public async Task Should_GetIgnoreFilterAndIgnoreOrderBy_Null_When_Property_HasSetter()
+        {
+            var service = this.GetService<IMetadataService>();
+            var info = await service.GetMetadataInfo("GetMetadataInfo_IgnoreFilter_HasSetter");
+            info.Columns.Count.Should().Be(1);
+            var firstColumn = info.Columns.First();
+            firstColumn.IgnoreFilter.Should().BeNull();
+            firstColumn.IgnoreOrderBy.Should().BeNull();
+        }
+        [Metadata("GetMetadataInfo_IgnoreFilter_HasSetter")]
+        internal class User_GetMetadataInfo_IgnoreFilter_HasSetter
+        {
+            public string FullName { get; set; }
+        }
+
+        [Fact]
+        public async Task Should_GetIgnoreFilterAndIgnoreOrderBy_True_When_Define_IgnoreAttributes()
+        {
+            var service = this.GetService<IMetadataService>();
+            var info = await service.GetMetadataInfo("GetMetadataInfo_IgnoreFilter_DefineIgnoreAttributes");
+            info.Columns.Count.Should().Be(1);
+            var firstColumn = info.Columns.First();
+            firstColumn.IgnoreFilter.Should().BeTrue();
+            firstColumn.IgnoreOrderBy.Should().BeTrue();
+        }
+        [Metadata("GetMetadataInfo_IgnoreFilter_DefineIgnoreAttributes")]
+        internal class User_GetMetadataInfo_IgnoreFilter_DefineIgnoreAttributes
+        {
+            [IgnoreFilter]
+            [IgnoreOrderBy]
+            public string FullName { get; set; }
+        }
+
+        [Fact]
+        public async Task Should_GetIgnoreFilterAndIgnoreOrderBy_True_When_Define_IgnoreAttributes_On_GetterOnlyProperty()
+        {
+            var service = this.GetService<IMetadataService>();
+            var info = await service.GetMetadataInfo("GetMetadataInfo_IgnoreFilter_DefineIgnoreAttributesOnGetterOnlyProperty");
+            info.Columns.Count.Should().Be(1);
+            var firstColumn = info.Columns.First();
+            firstColumn.IgnoreFilter.Should().BeTrue();
+            firstColumn.IgnoreOrderBy.Should().BeTrue();
+        }
+        [Metadata("GetMetadataInfo_IgnoreFilter_DefineIgnoreAttributesOnGetterOnlyProperty")]
+        internal class User_GetMetadataInfo_IgnoreFilter_DefineIgnoreAttributesOnGetterOnlyProperty
+        {
+            [IgnoreFilter]
+            [IgnoreOrderBy]
+            public string FullName => "abc";
         }
         #endregion
 
@@ -579,5 +626,16 @@ namespace YS.Knife.Metadata.Impl.Mvc.IntegrationTest
         Self = 1,
         [Display(Name = "自动通过", Order = 2)]
         AutoPass = 9,
+    }
+
+    // 模拟 YS.Knife.Query 中的同名特性，用于验证按特性名称识别的逻辑（测试项目不引用该类库）
+    [AttributeUsage(AttributeTargets.Property)]
+    public sealed class IgnoreFilterAttribute : Attribute
+    {
+    }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    public sealed class IgnoreOrderByAttribute : Attribute
+    {
     }
 }

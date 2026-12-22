@@ -11,7 +11,7 @@
   - 列信息：属性路径（遵循 `JsonPropertyName` / JSON 命名策略）、`Display` / `DisplayName` / `Description` 特性、显示格式、排序
   - 数据类型推断：基元类型、可空类型、数组与 `IEnumerable<T>` 识别为 `IsArray`；复杂对象递归展开为点路径（`a.b.c`）
   - 编辑器数据源：枚举属性自动附加 `EditorEnumSource`，显式标注的 `EditorSourceAttribute` 优先
-  - 查询过滤器：读取 `[QueryFilter]` 特性
+  - 过滤与排序约束：属性标注 `YS.Knife.Query.IgnoreFilterAttribute` / `IgnoreOrderByAttribute` 时返回 `true`（按特性名称识别，不引用该类库）；只有 get 访问器的属性（计算列）返回 `false`，其余列为 `null`
   - 标签收集：读取类与属性上的 `[Tag("key", "value")]` 特性，组织为 `Dictionary<string, string>`；同名 key 重复时抛 `InvalidOperationException`
   - 输入提示：读取 `[Display(Prompt = "...")]` 特性的 `Prompt` 字段，作为界面 placeholder 提示
 - 拦截器管线：全局拦截器（`IMetadataInterceptor.IsGlobal`）与类上 `[MetadataInterceptor("name")]` 指定的拦截器按 `Priority` 依次执行，可动态改写元数据
@@ -24,11 +24,9 @@
 public class ProductDto
 {
     [Display(Name = "名称")]
-    [QueryFilter(Operators.Contains)]
     public string Name { get; set; }
 
     [Display(Name = "价格")]
-    [QueryFilter(Operators.Between)]
     public decimal Price { get; set; }
 }
 ```

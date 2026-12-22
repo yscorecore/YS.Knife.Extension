@@ -19,7 +19,10 @@ namespace YS.Knife.Metadata
         public DataSourceInfo DataSource { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public DataSourceConfig BindTo { get; set; }
-        public QueryFilterInfo QueryFilter { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public bool? IgnoreFilter { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public bool? IgnoreOrderBy { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public Dictionary<string, object> Tags { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

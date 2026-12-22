@@ -94,6 +94,7 @@ namespace YS.Knife.Metadata.Impl.Mvc
         {
             var p = c as DefaultModelMetadata;
             var (isArray, typeCode, type) = GetTypeCode(p.ModelType);
+            var isComputed = IsComputedColumn(p);
             return new MetadataClolumnInfo2
             {
                 PropertyModel = p,
@@ -109,7 +110,8 @@ namespace YS.Knife.Metadata.Impl.Mvc
                 DisplayOrder = p.Order,
                 DataSource = GetEditorSource(p, type),
                 BindTo = GetBindToSource(p),
-                QueryFilter = GetQueryFilterInfo(p),
+                IgnoreFilter = GetIgnoreFlag(p, "IgnoreFilterAttribute", isComputed),
+                IgnoreOrderBy = GetIgnoreFlag(p, "IgnoreOrderByAttribute", isComputed),
                 Tags = BuildTags(p),
                 Prompt = GetPrompt(p),
                 Unit = GetUnit(p),
@@ -134,18 +136,20 @@ namespace YS.Knife.Metadata.Impl.Mvc
         {
             return metadata.Attributes.PropertyAttributes.OfType<BindToSourceAttribute>().FirstOrDefault()?.Config;
         }
-        private QueryFilterInfo GetQueryFilterInfo(DefaultModelMetadata metadata)
+        // [IgnoreFilter]/[IgnoreOrderBy] 定义在 YS.Knife.Query 类库中，此处按特性名称判断，避免引用该类库
+        private static bool? GetIgnoreFlag(DefaultModelMetadata metadata, string attributeName, bool isComputed)
         {
-            var filter = metadata.Attributes.PropertyAttributes.OfType<QueryFilterAttribute>().FirstOrDefault();
-            if (filter == null)
+            if (metadata.Attributes.PropertyAttributes.Any(p => p.GetType().Name == attributeName))
             {
-                return null;
+                return true;
             }
-            return new QueryFilterInfo
-            {
-                DefaultValue = filter.DefaultValue,
-                Operator = filter.Operator,
-            };
+            return isComputed ? false : null;
+        }
+        // 只有 get 访问器的属性视为计算列，当前不做过滤和排序
+        private static bool IsComputedColumn(DefaultModelMetadata metadata)
+        {
+            var property = metadata.ContainerType?.GetProperty(metadata.PropertyName);
+            return property != null && property.SetMethod == null;
         }
         private string GetPropertyPath(DefaultModelMetadata metadata)
         {
