@@ -2,6 +2,7 @@
 using YS.Knife.Entity;
 using YS.Knife.FileManager.Entity.EFCore;
 using YS.Knife.LogicRoles;
+using YS.Knife.Owner;
 using YS.Knife.Query;
 
 namespace YS.Knife.FileManager.Impl.EFCore
@@ -17,10 +18,7 @@ namespace YS.Knife.FileManager.Impl.EFCore
     public partial class CloudFileService : ICloudFileService, ICloudFileManagerService
     {
         private readonly IEntityStore<FileEntity<Guid>> entityStore;
-
-        private readonly CloudFileOptions cloudFileOptions;
-
-        private readonly IEnumerable<ILogicRoleProvider> logicRoleProviders;
+        private readonly IOwnerProvider ownerProvider;
 
         [CodeException("001", "只能给目录下面创建文件")]
         private partial Exception ParentIsNotFolder();
@@ -40,7 +38,7 @@ namespace YS.Knife.FileManager.Impl.EFCore
 
         public async Task<Guid[]> Create(CreateFileDto<Guid>[] dtos, CancellationToken token = default)
         {
-            var mainLogicRole = (await logicRoleProviders.GetAllRoles(cloudFileOptions.MainLogicRoleProvider)).Last();
+            var mainLogicRole = await ownerProvider.GetMainOwner<ICloudFileManagerService>();
             var baseQuery = entityStore.Current.Where(p => p.Owner == mainLogicRole).FilterDeleted();
             var parents = await baseQuery.FindDictionaryOrThrowAsync(dtos.Where(p => p.ParentId.HasValue).Select(p => p.ParentId!.Value).Distinct().ToArray(), token);
             if (dtos.HasDuplicate(p => (p.ParentId, p.Name)))
@@ -70,7 +68,7 @@ namespace YS.Knife.FileManager.Impl.EFCore
         }
         public async Task<Guid[]> CreateFolder(CreateFolderDto<Guid>[] dtos, CancellationToken token = default)
         {
-            var mainLogicRole = (await logicRoleProviders.GetAllRoles(cloudFileOptions.MainLogicRoleProvider)).Last();
+            var mainLogicRole = await ownerProvider.GetMainOwner<ICloudFileManagerService>();
             var baseQuery = entityStore.Current.Where(p => p.Owner == mainLogicRole).FilterDeleted();
             var parents = await baseQuery.FindDictionaryOrThrowAsync(dtos.Where(p => p.ParentId.HasValue).Select(p => p.ParentId!.Value).Distinct().ToArray(), token);
             if (dtos.HasDuplicate(p => (p.ParentId, p.Name)))
@@ -101,7 +99,7 @@ namespace YS.Knife.FileManager.Impl.EFCore
 
         public async Task Delete(Guid[] keys, CancellationToken token = default)
         {
-            var mainLogicRole = (await logicRoleProviders.GetAllRoles(cloudFileOptions.MainLogicRoleProvider)).Last();
+            var mainLogicRole = await ownerProvider.GetMainOwner<ICloudFileManagerService>();
             var files = await entityStore.Current.Where(p => p.Owner == mainLogicRole).FindArrayOrThrowAsync(keys, token);
             Array.ForEach(files, p => p.IsDeleted = true);
             await entityStore.SaveChangesAsync(token);
@@ -109,8 +107,8 @@ namespace YS.Knife.FileManager.Impl.EFCore
 
         public async Task<PagedList<FileDto<Guid>>> QueryPagedList(LimitQueryInfo req, CancellationToken cancellationToken = default)
         {
-            var mainLogicRole = (await logicRoleProviders.GetAllRoles(cloudFileOptions.MainLogicRoleProvider)).Last();
-            return await entityStore.Current.FilterDeleted().Where(p => mainLogicRole == p.Owner)
+            var mainLogicRoles = await ownerProvider.GetOwners<ICloudFileService>();
+            return await entityStore.Current.FilterDeleted().Where(p => mainLogicRoles.Contains(p.Owner))
                  .To<FileDto<Guid>>()
                  .OrderByDescending(p => p.IsFolder)
                  .ThenBy(p => p.Name)
@@ -119,7 +117,7 @@ namespace YS.Knife.FileManager.Impl.EFCore
 
         public async Task Rename(RenameFileDto<Guid> renameFileDto, CancellationToken cancellationToken = default)
         {
-            var mainLogicRole = (await logicRoleProviders.GetAllRoles(cloudFileOptions.MainLogicRoleProvider)).Last();
+            var mainLogicRole = await ownerProvider.GetMainOwner<ICloudFileManagerService>();
             var file = await entityStore.Current.Where(p => p.Owner == mainLogicRole).FindOrThrowAsync(renameFileDto.Id, cancellationToken);
             file.Name = renameFileDto.Name;
             await entityStore.SaveChangesAsync(cancellationToken);
