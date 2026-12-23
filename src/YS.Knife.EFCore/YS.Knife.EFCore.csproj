@@ -20,6 +20,6 @@
         <ProjectReference Include="..\YS.Knife.DependencyInjection\YS.Knife.DependencyInjection.csproj" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="YS.Knife.Query.EFCore" Version="0.0.13" />
+        <PackageReference Include="YS.Knife.Query.EFCore" Version="0.0.12" />
     </ItemGroup>
 </Project>
