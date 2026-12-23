@@ -35,5 +35,11 @@ namespace YS.Knife.FileManager.Api.AspnetCore
         {
             return cloudFileManagerService.Rename(renameFileDto, cancellationToken);
         }
+        [HttpPost]
+        [Route("move")]
+        public Task Move([FromBody] MoveFileDto<Guid> moveFileDto, CancellationToken cancellationToken = default)
+        {
+            return cloudFileManagerService.Move(moveFileDto, cancellationToken);
+        }
     }
 }

@@ -7,8 +7,9 @@
 - `CloudFileService`：通过 `[Service]` 自动注册，提供文件/目录管理能力
   - `Create`：批量创建文件（重名校验、父级必须为目录、自动提取扩展名）
   - `CreateFolder`：批量创建目录（重名校验）
-  - `Delete`：批量软删除
-  - `Rename`：重命名
+  - `Delete`：批量软删除（目录下还有未删除的文件或目录时不允许删除）
+  - `Rename`：重命名（同目录下名称不能重复）
+  - `Move`：移动到其他目录（目标位置必须是目录，且目标目录下名称不能重复）
   - `QueryPagedList`：分页查询（目录优先、按名称排序）
 - 多逻辑角色隔离：所有数据按 `Owner` 归属当前主逻辑角色（通过 `ILogicRoleProvider` 解析）
 - 业务异常带编码（`[CodeExceptions]`，前缀 `CloudFileService`），如：文件已存在、父级不是目录、存在重复名称等

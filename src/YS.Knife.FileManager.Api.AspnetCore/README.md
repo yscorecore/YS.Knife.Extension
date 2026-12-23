@@ -10,6 +10,7 @@
   - `POST api/cloudfile/folders`：批量创建目录（`CreateFolderDto<Guid>[]`）
   - `DELETE api/cloudfile`：按 `Guid[]` 批量删除
   - `POST api/cloudfile/rename`：重命名（`RenameFileDto<Guid>`）
+  - `POST api/cloudfile/move`：移动到其他目录（`MoveFileDto<Guid>`）
 
 ## 使用示例
 

@@ -7,6 +7,8 @@ namespace YS.Knife.FileManager
     {
         Task Rename(RenameFileDto<Guid> renameFileDto, CancellationToken cancellationToken = default);
 
+        Task Move(MoveFileDto<Guid> moveFileDto, CancellationToken cancellationToken = default);
+
         Task<Guid[]> CreateFolder(CreateFolderDto<Guid>[] dtos, CancellationToken token = default);
     }
     public class CreateFileDto<T>
@@ -39,6 +41,12 @@ namespace YS.Knife.FileManager
         [StringLength(128, MinimumLength = 1)]
         [RegularExpression(@"^[^\x00-\x1F\x7F<>:""/\\|?*\u0000-\u001F]+$", ErrorMessage = "名称不符合要求")]
         public string Name { get; set; }
+    }
+    public class MoveFileDto<T>
+        where T : struct
+    {
+        public T Id { get; set; }
+        public T? ParentId { get; set; }
     }
     public record FileDto<T> : BaseDto<T>
         where T : struct
